@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chen.lease.web.admin.mapper.ApartmentInfoMapper">
+
+<!--根据条件（省、市、区）查询公寓列表
+        查询返回对象：
+            ApartmentItemVo
+            包含：
+                （1）ApartmentInfo对象
+                （2）公寓房间总数
+                （3）公寓空闲房间数
+        实现：
+            做3个子查询：
+                （1）查询apartment_info表获取公寓信息
+                （2）查询room_info表获取当前公寓的房间总数(左连接到apartment_info)
+                （3）查询lease_agreement表；
+                        通过查询租约状态为 已签约（2）、退租待确认（5）得到未空闲房间数(左连接到apartment_info)
+            从三个子查询中获取ApartmentInfo信息、公寓房间总数、空闲房间数 = 房间总数 - 未空闲房间数
+
+            注意：对查询的公寓房间总数和未空闲房间数做判空处理：ifnull()
+
+                查询出的公寓房间总数和空闲房间数，要取别名映射到ApartmentItemVo对象中。
+-->
+
+
+    <select id="pageItem" resultType="com.chen.lease.web.admin.vo.apartment.ApartmentItemVo">
+
+        select ai.id,
+               ai.name,
+               ai.introduction,
+               ai.district_id,
+               ai.district_name,
+               ai.city_id,
+               ai.city_name,
+               ai.province_id,
+               ai.province_name,
+               ai.address_detail,
+               ai.latitude,
+               ai.longitude,
+               ai.phone,
+               ai.is_release,
+               ifnull(tc.cnt,0) total_room_count,
+               ifnull(tc.cnt,0) - ifnull(cc.cnt,0) free_room_count
+        from (select id,
+                     name,
+                     introduction,
+                     district_id,
+                     district_name,
+                     city_id,
+                     city_name,
+                     province_id,
+                     province_name,
+                     address_detail,
+                     latitude,
+                     longitude,
+                     phone,
+                     is_release
+              from apartment_info
+                <where>
+                    is_deleted = 0
+                    <if test="queryVo.provinceId != null">
+                        and province_id = #{queryVo.provinceId}
+                    </if>
+                    <if test="queryVo.cityId != null">
+                        and city_id = #{queryVo.cityId}
+                    </if>
+                    <if test="queryVo.districtId != null">
+                        and district_id = #{queryVo.districtId}
+                    </if>
+                </where>) ai
+
+                 left join
+             (select apartment_id,
+                     count(*) cnt
+              from room_info
+              where is_deleted = 0
+                and is_release = 1
+              group by apartment_id) tc
+             on ai.id = tc.apartment_id
+
+                 left join
+             (select apartment_id,
+                     count(*) cnt
+              from lease_agreement
+              where is_deleted = 0
+                and status in (2, 5)
+              group by apartment_id) cc
+             on ai.id = cc.apartment_id
+    </select>
+
+</mapper>

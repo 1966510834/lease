@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chen.lease.web.admin.mapper.LeaseAgreementMapper">
+
+
+<!--
+    根据条件分页查询租约信息
+        返回对象：AgreementVo
+            包括：
+                LeaseAgreement 租约基本信息
+                ApartmentInfo 签约公寓信息
+                paymentType 支付方式
+                leaseTerm 租期
+        实现：
+            1、从lease_agreement表 查询租约基本信息
+            2、从apartment_info表 查询签约公寓信息
+            3、从payment_type表 查询支付方式
+            4、从lease_term表 查询租期
+
+-->
+
+    <resultMap id="AgreementVoRM" type="com.chen.lease.web.admin.vo.agreement.AgreementVo" autoMapping="true">
+        <id column="id" property="id"/>
+
+        <association property="apartmentInfo" javaType="com.chen.lease.model.entity.ApartmentInfo" autoMapping="true">
+            <id column="ai_id" property="id"/>
+            <result column="ai_name" property="name"/>
+            <result column="ai_phone" property="phone"/>
+            <result column="ai_is_release" property="isRelease"/>
+        </association>
+
+        <association property="roomInfo" javaType="com.chen.lease.model.entity.RoomInfo" autoMapping="true">
+            <id column="ri_id" property="id"/>
+            <result column="ri_room_number" property="roomNumber"/>
+            <result column="ri_rent" property="rent"/>
+            <result column="ri_apartment_id" property="apartmentId"/>
+            <result column="ri_is_release" property="isRelease"/>
+        </association>
+
+        <association property="paymentType" javaType="com.chen.lease.model.entity.PaymentType" autoMapping="true">
+            <id column="pt_id" property="id"/>
+            <result column="pt_name" property="name"/>
+            <result column="pt_pay_month_count" property="payMonthCount"/>
+            <result column="pt_additional_info" property="additionalInfo"/>
+        </association>
+
+        <association property="leaseTerm" javaType="com.chen.lease.model.entity.LeaseTerm" autoMapping="true">
+            <id column="lt_id" property="id"/>
+        </association>
+    </resultMap>
+
+    <select id="pageAgreement" resultMap="AgreementVoRM">
+        select la.id,
+               la.phone,
+               la.name,
+               la.identification_number,
+               la.apartment_id,
+               la.room_id,
+               la.lease_start_date,
+               la.lease_end_date,
+               la.lease_term_id,
+               la.rent,
+               la.deposit,
+               la.payment_type_id,
+               la.status,
+               la.source_type,
+               la.additional_info,
+               ai.id ai_id,
+               ai.name ai_name,
+               ai.introduction,
+               ai.district_id,
+               ai.district_name,
+               ai.city_id,
+               ai.city_name,
+               ai.province_id,
+               ai.province_name,
+               ai.address_detail,
+               ai.latitude,
+               ai.longitude,
+               ai.phone ai_phone,
+               ai.is_release ai_is_release,
+               ri.id ri_id,
+               ri.room_number,
+               ri.rent ri_rent,
+               ri.apartment_id ri_apartment_id,
+               ri.is_release ri_is_release,
+               pt.id pt_id,
+               pt.name pt_name,
+               pt.pay_month_count,
+               pt.additional_info pt_additional_info,
+               lt.id lt_id,
+               lt.month_count,
+               lt.unit
+        from lease_agreement la
+                 left join apartment_info ai
+                           on la.apartment_id = ai.id
+                               and ai.is_deleted = 0
+                               and ai.is_release = 1
+                 left join room_info ri
+                           on la.room_id = ri.id
+                               and ri.is_deleted = 0
+                               and ri.is_release = 1
+                 left join payment_type pt
+                           on la.payment_type_id = pt.id
+                               and pt.is_deleted = 0
+                 left join lease_term lt
+                           on la.lease_term_id = lt.id
+        <where>
+            la.is_deleted = 0
+            <if test="queryVo.provinceId != null">
+                and ai.province_id = #{queryVo.provinceId}
+            </if>
+            <if test="queryVo.cityId != null">
+                and ai.city_id = #{queryVo.cityId}
+            </if>
+            <if test="queryVo.districtId != null">
+                and ai.district_id = #{queryVo.districtId}
+            </if>
+            <if test="queryVo.apartmentId != null">
+                and ai.id = #{queryVo.apartmentId}
+            </if>
+            <if test="queryVo.roomNumber != null and queryVo.roomNumber != ''">
+                and ri.room_number like concat('%',#{queryVo.roomNumber},'%')
+            </if>
+            <if test="queryVo.name != null and queryVo.name != ''">
+                and la.name like concat('%',#{queryVo.name},'%')
+            </if>
+            <if test="queryVo.phone != null and queryVo.phone != ''">
+                and la.phone like concat('%',#{queryVo.phone},'%')
+            </if>
+        </where>
+    </select>
+</mapper>

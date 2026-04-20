@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chen.lease.web.admin.mapper.DistrictInfoMapper">
+
+    <select id="getInfoByCityId" resultType="com.chen.lease.model.entity.DistrictInfo">
+        select id,
+               name,
+               city_id
+        from district_info
+        where city_id = #{cityId}
+    </select>
+</mapper>

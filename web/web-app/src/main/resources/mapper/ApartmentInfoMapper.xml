@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chen.lease.web.app.mapper.ApartmentInfoMapper">
+
+    <resultMap id="ApartmentItemVoRM" type="com.chen.lease.web.app.vo.apartment.ApartmentItemVo" autoMapping="true">
+        <id column="id" property="id"/>
+
+        <collection property="labelInfoList" ofType="com.chen.lease.model.entity.LabelInfo" select="getApartmentLabelByApartmentId" column="id"/>
+
+        <collection property="graphVoList" ofType="com.chen.lease.web.app.vo.graph.GraphVo" select="getApartmentGraphByApartmentId" column="id"/>
+
+    </resultMap>
+
+    <select id="getApartmentByRoomId" resultMap="ApartmentItemVoRM">
+        select ai.id,
+               ai.name,
+               ai.introduction,
+               ai.district_id,
+               ai.district_name,
+               ai.city_id,
+               ai.city_name,
+               ai.province_id,
+               ai.province_name,
+               ai.address_detail,
+               ai.latitude,
+               ai.longitude,
+               ai.phone,
+               ai.is_release
+        from apartment_info ai
+        where ai.is_deleted = 0
+          and ai.is_release = 1
+          and ai.id in (select ri.apartment_id
+                     from room_info ri
+                     where ri.is_deleted = 0
+                       and ri.is_release = 1
+                       and ri.id = #{id})
+    </select>
+
+    <select id="getApartmentLabelByApartmentId" resultType="com.chen.lease.model.entity.LabelInfo">
+        select id,
+               type,
+               name
+        from label_info
+        where is_deleted = 0
+          and id in (select label_id
+                     from lease.apartment_label
+                     where is_deleted = 0
+                       and apartment_id = #{apartmentId})
+    </select>
+
+    <select id="getApartmentGraphByApartmentId" resultType="com.chen.lease.web.app.vo.graph.GraphVo">
+        select name,
+               url
+        from graph_info
+        where is_deleted = 0
+          and item_type = 1
+          and item_id = #{apartmentId}
+    </select>
+
+    <select id="getApartmentMinRent" resultType="java.math.BigDecimal">
+        select rent
+        from room_info
+        where is_deleted = 0
+          and is_release = 1
+          and apartment_id = #{id}
+        order by rent
+        limit 1
+    </select>
+</mapper>

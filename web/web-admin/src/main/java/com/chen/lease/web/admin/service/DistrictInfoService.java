@@ -1,0 +1,21 @@
+package com.chen.lease.web.admin.service;
+
+import com.chen.lease.model.entity.DistrictInfo;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
+
+/**
+* @author liubo
+* @description 针对表【district_info】的数据库操作Service
+* @createDate 2023-07-24 15:48:00
+*/
+public interface DistrictInfoService extends IService<DistrictInfo> {
+
+    /**
+     * 根据城市id获取区县信息列表
+     * @param id
+     * @return
+     */
+    List<DistrictInfo> getInfoByCityId(Long id);
+}

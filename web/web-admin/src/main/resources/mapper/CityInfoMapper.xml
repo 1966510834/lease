@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chen.lease.web.admin.mapper.CityInfoMapper">
+
+
+    <resultMap id="CityInfoRM" type="com.chen.lease.model.entity.CityInfo">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="province_id" property="provinceId"/>
+    </resultMap>
+
+    <select id="getInfoByProvinceId" resultMap="CityInfoRM">
+        select id,
+               name,
+               province_id
+        from city_info
+        where province_id = #{provinceId}
+    </select>
+</mapper>
